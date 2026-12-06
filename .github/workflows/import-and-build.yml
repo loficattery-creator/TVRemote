@@ -29,26 +29,23 @@ jobs:
           test -f "$SOURCE/settings.gradle.kts"
           test -f "$SOURCE/app/build.gradle.kts"
           cp -a "$SOURCE/." .
-          # Apply build fixes after extraction so the imported ZIP cannot overwrite them.
           python3 - <<'PY'
           from pathlib import Path
           source = Path("app/src/main/java/tw/loficattery/tvremote/MainActivity.kt")
           text = source.read_text(encoding="utf-8")
-          # read_text normalizes CRLF; remove the obsolete import by exact line text.
-          text = text.replace("import androidx.compose.ui.input.pointer.consume\\n", "")
-          # Avoid assigning to the read-only dragLocked state from the UI callback.
+          lines = text.splitlines()
+          lines = [line for line in lines if line.strip() != "import androidx.compose.ui.input.pointer.consume"]
+          text = "\n".join(lines) + "\n"
           text = text.replace(
               "dragLocked = !dragLocked; onDragLock(dragLocked)",
               "onDragLock(!dragLocked)"
           )
-          if "import androidx.compose.ui.input.pointer.consume" in text:
+          if any(line.strip() == "import androidx.compose.ui.input.pointer.consume" for line in text.splitlines()):
               raise SystemExit("Obsolete consume import remains after patch")
           if len(text.splitlines()) < 100:
               raise SystemExit("MainActivity.kt appears truncated or has invalid line structure")
           source.write_text(text, encoding="utf-8")
           PY
-          # Workflow files are added through the GitHub Contents API, which has
-          # the required workflow permission; the Actions token cannot push them.
           rm -f .github/workflows/android-ci.yml
           git add -A
           if ! git diff --cached --quiet; then
