@@ -1,5 +1,6 @@
 package tw.loficattery.tvremote.remote.bluetooth
 
+import android.annotation.SuppressLint
 import android.bluetooth.BluetoothAdapter
 import android.bluetooth.BluetoothDevice
 import android.bluetooth.BluetoothHidDevice
@@ -11,6 +12,7 @@ import java.io.Closeable
 import java.util.concurrent.ExecutorService
 import java.util.concurrent.Executors
 
+@SuppressLint("MissingPermission")
 /** Android 9+ Bluetooth HID Device profile controller. All calls requiring BLUETOOTH_CONNECT
  * must be made after the app has obtained the runtime permission on Android 12+. */
 class BluetoothHidController(context: Context, private val listener: Listener = Listener.None) : Closeable {
