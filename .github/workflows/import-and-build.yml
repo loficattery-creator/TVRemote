@@ -29,6 +29,18 @@ jobs:
           test -f "$SOURCE/settings.gradle.kts"
           test -f "$SOURCE/app/build.gradle.kts"
           cp -a "$SOURCE/." .
+          # Apply build fixes after extraction so the imported ZIP cannot overwrite them.
+          python3 - <<'PY'
+          from pathlib import Path
+          source = Path("app/src/main/java/tw/loficattery/tvremote/MainActivity.kt")
+          text = source.read_text()
+          text = text.replace("import androidx.compose.ui.input.pointer.consume\\n", "")
+          text = text.replace(
+              'TextButton(onClick = { dragLocked = !dragLocked; onDragLock(dragLocked) }) { Text(if (dragLocked) "解除拖曳" else "拖曳鎖定") }',
+              'TextButton(onClick = { onDragLock(!dragLocked) }) { Text(if (dragLocked) "解除拖曳" else "拖曳鎖定") }'
+          )
+          source.write_text(text)
+          PY
           # Workflow files are added through the GitHub Contents API, which has
           # the required workflow permission; the Actions token cannot push them.
           rm -f .github/workflows/android-ci.yml
