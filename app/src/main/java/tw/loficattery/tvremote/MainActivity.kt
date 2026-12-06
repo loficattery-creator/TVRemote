@@ -1,5 +1,7 @@
 package tw.loficattery.tvremote
 
+import android.annotation.SuppressLint
+
 import android.os.Bundle
 import android.hardware.Sensor
 import android.hardware.SensorEvent
@@ -65,6 +67,7 @@ private val Background = Color(0xFF090D14)
 private val SurfaceDark = Color(0xFF151D29)
 private val Accent = Color(0xFF28C7E8)
 
+@SuppressLint("RestrictedApi")
 class MainActivity : ComponentActivity() {
     var externalKeyboardHandler: ((KeyEvent) -> Boolean)? = null
 
@@ -80,6 +83,7 @@ class MainActivity : ComponentActivity() {
     }
 }
 
+@SuppressLint("MissingPermission", "ContextCastToActivity")
 @Composable
 private fun TvRemoteApp() {
     val activity = LocalContext.current as? MainActivity
@@ -126,6 +130,10 @@ private fun TvRemoteApp() {
         } else hidMessage = "請允許附近裝置／藍牙權限，才能使用 HID"
     }
     fun prepareHid() {
+        if (Build.VERSION.SDK_INT < 28) {
+            hidMessage = "藍牙滑鼠／鍵盤 HID 需要 Android 9 或更新版本；Wi-Fi 遙控仍可使用"
+            return
+        }
         val controller = hidController ?: BluetoothHidController(context, object : BluetoothHidController.Listener {
             override fun onProfileReady(ready: Boolean) { post { hidProfileReady = ready; hidMessage = if (ready) "藍牙 HID 服務已就緒" else "藍牙 HID 服務未就緒" } }
             override fun onAppRegistered(registered: Boolean) { post { hidRegistered = registered; hidMessage = if (registered) "HID 已啟用，請到電視藍牙設定配對手機" else "HID 尚未啟用"; hidDevices = runCatching { hidController?.bondedDevices().orEmpty() }.getOrDefault(emptyList()) } }
