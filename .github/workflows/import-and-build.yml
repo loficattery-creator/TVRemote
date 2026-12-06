@@ -28,7 +28,9 @@ jobs:
           SOURCE="$RUNNER_TEMP/tvremote-import/TVRemote-Integration-Audit"
           test -f "$SOURCE/settings.gradle.kts"
           test -f "$SOURCE/app/build.gradle.kts"
-          cp -a "$SOURCE/." .
+          if [ ! -f "app/build.gradle.kts" ]; then
+            cp -a "$SOURCE/." .
+          fi
           python3 - <<'PY'
           from pathlib import Path
           source = Path("app/src/main/java/tw/loficattery/tvremote/MainActivity.kt")
