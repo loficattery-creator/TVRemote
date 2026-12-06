@@ -42,6 +42,23 @@ jobs:
               "dragLocked = !dragLocked; onDragLock(dragLocked)",
               "onDragLock(!dragLocked)"
           )
+          panel_marker = '    var sensitivity by remember { mutableFloatStateOf(1f) }\n    Column(Modifier.fillMaxWidth().background(SurfaceDark, RoundedCornerShape(22.dp)).padding(14.dp)'
+          panel_replacement = '''    var sensitivity by remember { mutableFloatStateOf(1f) }
+    val bluetoothContext = LocalContext.current
+    fun safeBluetoothName(device: BluetoothDevice, fallback: String): String {
+        if (Build.VERSION.SDK_INT >= 31 &&
+            bluetoothContext.checkSelfPermission(android.Manifest.permission.BLUETOOTH_CONNECT) != android.content.pm.PackageManager.PERMISSION_GRANTED
+        ) return fallback
+        return try { device.name ?: fallback } catch (_: SecurityException) { fallback }
+    }
+    Column(Modifier.fillMaxWidth().background(SurfaceDark, RoundedCornerShape(22.dp)).padding(14.dp)'''
+          if panel_marker not in text:
+              raise SystemExit("BluetoothHidPanel insertion point not found")
+          text = text.replace(panel_marker, panel_replacement, 1)
+          text = text.replace('runCatching { device.name }.getOrNull() ?: "未知藍牙裝置"', 'safeBluetoothName(device, "未知藍牙裝置")')
+          text = text.replace('runCatching { connectedHost.name }.getOrNull() ?: "藍牙主機"', 'safeBluetoothName(connectedHost, "藍牙主機")')
+          if 'runCatching { device.name }' in text or 'runCatching { connectedHost.name }' in text:
+              raise SystemExit("Unsafe Bluetooth name access remains")
           if any(line.strip() == "import androidx.compose.ui.input.pointer.consume" for line in text.splitlines()):
               raise SystemExit("Obsolete consume import remains after patch")
           if len(text.splitlines()) < 100:
