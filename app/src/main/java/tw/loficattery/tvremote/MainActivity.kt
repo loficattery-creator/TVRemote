@@ -513,7 +513,7 @@ private fun BluetoothHidPanel(
                 Text("${(sensitivity * 100).toInt()}%", color = Accent, fontSize = 11.sp)
             }
             Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceEvenly) {
-                TextButton(onClick = { dragLocked = !dragLocked; onDragLock(dragLocked) }) { Text(if (dragLocked) "解除拖曳" else "拖曳鎖定") }
+                TextButton(onClick = { onDragLock(!dragLocked) }) { Text(if (dragLocked) "解除拖曳" else "拖曳鎖定") }
                 TextButton(onClick = onDisconnect) { Text("中斷") }
             }
             Text("鍵盤文字輸入（英文／數字／基本符號）", color = Color.Gray, fontSize = 12.sp)
