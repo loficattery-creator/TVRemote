@@ -33,11 +33,10 @@ jobs:
           python3 - <<'PY'
           from pathlib import Path
           source = Path("app/src/main/java/tw/loficattery/tvremote/MainActivity.kt")
+          import re
           text = source.read_text(encoding="utf-8")
-          # Remove the obsolete Compose consume import regardless of LF/CRLF line endings.
-          lines = text.splitlines()
-          lines = [line for line in lines if line.strip() != "import androidx.compose.ui.input.pointer.consume"]
-          text = "\\n".join(lines) + "\\n"
+          # Remove only the obsolete import; preserve all original line endings and formatting.
+          text = re.sub(r"(?m)^import androidx\\.compose\\.ui\\.input\\.pointer\\.consume\\r?\\n", "", text)
           # Avoid assigning to the read-only dragLocked state from the UI callback.
           text = text.replace(
               "dragLocked = !dragLocked; onDragLock(dragLocked)",
