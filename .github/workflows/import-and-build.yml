@@ -29,6 +29,9 @@ jobs:
           test -f "$SOURCE/settings.gradle.kts"
           test -f "$SOURCE/app/build.gradle.kts"
           cp -a "$SOURCE/." .
+          # Workflow files are added through the GitHub Contents API, which has
+          # the required workflow permission; the Actions token cannot push them.
+          rm -f .github/workflows/android-ci.yml
           git add -A
           if ! git diff --cached --quiet; then
             git config user.name "github-actions[bot]"
