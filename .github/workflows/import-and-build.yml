@@ -33,13 +33,17 @@ jobs:
           python3 - <<'PY'
           from pathlib import Path
           source = Path("app/src/main/java/tw/loficattery/tvremote/MainActivity.kt")
-          text = source.read_text()
-          text = text.replace("import androidx.compose.ui.input.pointer.consume\\n", "")
+          text = source.read_text(encoding="utf-8")
+          # Remove the obsolete Compose consume import regardless of LF/CRLF line endings.
+          lines = text.splitlines()
+          lines = [line for line in lines if line.strip() != "import androidx.compose.ui.input.pointer.consume"]
+          text = "\\n".join(lines) + "\\n"
+          # Avoid assigning to the read-only dragLocked state from the UI callback.
           text = text.replace(
-              'TextButton(onClick = { dragLocked = !dragLocked; onDragLock(dragLocked) }) { Text(if (dragLocked) "解除拖曳" else "拖曳鎖定") }',
-              'TextButton(onClick = { onDragLock(!dragLocked) }) { Text(if (dragLocked) "解除拖曳" else "拖曳鎖定") }'
+              "dragLocked = !dragLocked; onDragLock(dragLocked)",
+              "onDragLock(!dragLocked)"
           )
-          source.write_text(text)
+          source.write_text(text, encoding="utf-8")
           PY
           # Workflow files are added through the GitHub Contents API, which has
           # the required workflow permission; the Actions token cannot push them.
