@@ -8,6 +8,12 @@ android {
     namespace = "tw.loficattery.tvremote"
     compileSdk = 35
 
+    packaging {
+        resources {
+            excludes += "META-INF/versions/9/OSGI-INF/MANIFEST.MF"
+        }
+    }
+
     defaultConfig {
         applicationId = "tw.loficattery.tvremote"
         minSdk = 26
