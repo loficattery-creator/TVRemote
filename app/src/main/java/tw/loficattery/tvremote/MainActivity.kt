@@ -123,7 +123,7 @@ private fun TvRemoteApp() {
             val controller = hidController ?: BluetoothHidController(context, object : BluetoothHidController.Listener {
                 override fun onProfileReady(ready: Boolean) { post { hidProfileReady = ready; hidMessage = if (ready) "藍牙 HID 服務已就緒" else "藍牙 HID 服務未就緒" } }
                 override fun onAppRegistered(registered: Boolean) { post { hidRegistered = registered; hidMessage = if (registered) "HID 已啟用，請到電視藍牙設定配對手機" else "HID 尚未啟用"; hidDevices = runCatching { hidController?.bondedDevices().orEmpty() }.getOrDefault(emptyList()) } }
-                override fun onHostConnectionChanged(device: BluetoothDevice, state: Int) { post { hidHost = if (state == BluetoothProfile.STATE_CONNECTED) device else null; hidMessage = when (state) { BluetoothProfile.STATE_CONNECTED -> "已連線：${runCatching { device.name }.getOrNull() ?: "電視"}"; BluetoothProfile.STATE_CONNECTING -> "正在連線電視…"; BluetoothProfile.STATE_DISCONNECTED -> "電視已中斷藍牙連線"; else -> "藍牙連線狀態已更新" } } }
+                override fun onHostConnectionChanged(device: BluetoothDevice, state: Int) { post { hidHost = if (state == BluetoothProfile.STATE_CONNECTED) device else null; hidMessage = when (state) { BluetoothProfile.STATE_CONNECTED -> "已連線：${"藍牙電視"}"; BluetoothProfile.STATE_CONNECTING -> "正在連線電視…"; BluetoothProfile.STATE_DISCONNECTED -> "電視已中斷藍牙連線"; else -> "藍牙連線狀態已更新" } } }
                 override fun onError(message: String) { post { hidMessage = message } }
             }).also { hidController = it }
             controller.initialize()
@@ -495,16 +495,16 @@ private fun BluetoothHidPanel(
         Text("已配對藍牙裝置", color = Color.Gray, fontSize = 12.sp)
         if (devices.isEmpty()) Text("尚無已配對裝置。先啟用 HID，再讓電視到藍牙設定搜尋並配對此手機。", color = Color.Gray, fontSize = 12.sp)
         devices.forEach { device ->
-            val name = runCatching { device.name }.getOrNull() ?: "未知藍牙裝置"
+            val name = "已配對藍牙裝置"
             Surface(color = Color(0xFF263448), shape = RoundedCornerShape(10.dp), modifier = Modifier.fillMaxWidth().clickable { onConnect(device) }) {
                 Row(Modifier.padding(10.dp), verticalAlignment = Alignment.CenterVertically) {
-                    Column(Modifier.weight(1f)) { Text(name, color = Color.White); Text(runCatching { device.address }.getOrDefault(""), color = Color.Gray, fontSize = 10.sp) }
+                    Column(Modifier.weight(1f)) { Text(name, color = Color.White); Text("點選以連線", color = Color.Gray, fontSize = 10.sp) }
                     Text("連線", color = Accent, fontSize = 12.sp)
                 }
             }
         }
         if (connectedHost != null) {
-            Text("已連線：${runCatching { connectedHost.name }.getOrNull() ?: "藍牙主機"}", color = Accent, fontSize = 12.sp)
+            Text("已連線：${"藍牙主機"}", color = Accent, fontSize = 12.sp)
             Text("觸控板：單指移動、雙指捲動、單指點擊、雙指右鍵", color = Color.Gray, fontSize = 12.sp)
             TouchpadSurface(
                 modifier = Modifier.fillMaxWidth().height(168.dp),
