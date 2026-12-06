@@ -33,15 +33,18 @@ jobs:
           python3 - <<'PY'
           from pathlib import Path
           source = Path("app/src/main/java/tw/loficattery/tvremote/MainActivity.kt")
-          import re
           text = source.read_text(encoding="utf-8")
-          # Remove only the obsolete import; preserve all original line endings and formatting.
-          text = re.sub(r"(?m)^import androidx\\.compose\\.ui\\.input\\.pointer\\.consume\\r?\\n", "", text)
+          # read_text normalizes CRLF; remove the obsolete import by exact line text.
+          text = text.replace("import androidx.compose.ui.input.pointer.consume\\n", "")
           # Avoid assigning to the read-only dragLocked state from the UI callback.
           text = text.replace(
               "dragLocked = !dragLocked; onDragLock(dragLocked)",
               "onDragLock(!dragLocked)"
           )
+          if "import androidx.compose.ui.input.pointer.consume" in text:
+              raise SystemExit("Obsolete consume import remains after patch")
+          if len(text.splitlines()) < 100:
+              raise SystemExit("MainActivity.kt appears truncated or has invalid line structure")
           source.write_text(text, encoding="utf-8")
           PY
           # Workflow files are added through the GitHub Contents API, which has
