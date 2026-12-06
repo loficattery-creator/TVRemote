@@ -6,20 +6,24 @@ import android.view.KeyEvent
 object PhysicalKeyboardMapper {
     data class Report(val modifiers: Int, val usages: List<Int>)
 
-    fun map(event: KeyEvent): Report? {
-        var modifiers = buildModifiers(event.metaState)
-        val modifierBit = modifierBitFor(event.keyCode)
+    fun map(event: KeyEvent): Report? =
+        map(event.action, event.keyCode, event.metaState)
+
+    /** Pure mapping entry point so unit tests do not need Android framework KeyEvent instances. */
+    fun map(action: Int, keyCode: Int, metaState: Int): Report? {
+        var modifiers = buildModifiers(metaState)
+        val modifierBit = modifierBitFor(keyCode)
         if (modifierBit != 0) {
-            modifiers = if (event.action == KeyEvent.ACTION_DOWN) {
+            modifiers = if (action == KeyEvent.ACTION_DOWN) {
                 modifiers or modifierBit
             } else {
                 modifiers and modifierBit.inv()
             }
             return Report(modifiers, emptyList())
         }
-        val usage = usageFor(event.keyCode)
+        val usage = usageFor(keyCode)
         if (usage == null && modifiers == 0) return null
-        return if (event.action == KeyEvent.ACTION_DOWN && usage != null) {
+        return if (action == KeyEvent.ACTION_DOWN && usage != null) {
             Report(modifiers, listOf(usage))
         } else {
             Report(modifiers, emptyList())
