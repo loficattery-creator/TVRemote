@@ -58,7 +58,6 @@ jobs:
           retention-days: 30
 
       - name: Prepare release signing keystore
-        if: ${{ secrets.TVREMOTE_KEYSTORE_BASE64 != '' }}
         shell: bash
         env:
           TVREMOTE_KEYSTORE_BASE64: ${{ secrets.TVREMOTE_KEYSTORE_BASE64 }}
@@ -67,6 +66,10 @@ jobs:
           TVREMOTE_KEY_PASSWORD: ${{ secrets.TVREMOTE_KEY_PASSWORD }}
         run: |
           set -euo pipefail
+          if [ -z "$TVREMOTE_KEYSTORE_BASE64" ]; then
+            echo "No release keystore configured; the release APK will remain an unsigned candidate."
+            exit 0
+          fi
           if [ -z "$TVREMOTE_STORE_PASSWORD" ] || [ -z "$TVREMOTE_KEY_ALIAS" ] || [ -z "$TVREMOTE_KEY_PASSWORD" ]; then
             echo "::error::Keystore Base64 is set but one or more signing secrets are missing."
             exit 1
