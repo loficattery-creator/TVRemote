@@ -1,6 +1,6 @@
 # TV Remote — Android TV / Google TV 遙控器
 
-> **最新開發階段：第十六階段（GitHub 匯入與交付準備）**。這是全新獨立專案，不依賴或移植任何舊 Remote 專案。
+> **目前版本：v0.9.0（GitHub Actions Debug 建置已成功）**。這是全新獨立專案，不依賴或移植任何舊 Remote 專案。
 
 ## 專案方向
 
@@ -53,13 +53,14 @@
 - 若電視 Remote v2 服務未宣告 IME 功能，會提示檢查電視端服務版本；Bluetooth HID 僅傳送一般鍵盤按鍵事件，不能保證傳送手機注音選字後的中文文字。
 - 版本更新為 0.5.0（versionCode 5）。
 
-## 第十六階段：GitHub 匯入與交付準備
+## 第十六階段：GitHub Actions 建置驗證
 
-- 完成 GitHub 匯入操作說明，目標 Repository：`loficattery-creator/TVRemote`。
-- CI 工作流程新增 APK SHA-256 清單、建置資訊與測試／Lint 報告 Artifact。
-- `.gitignore` 排除簽章 keystore 與本機簽章設定，避免私密金鑰誤上傳。
-- GitHub Actions 仍使用 JDK 17、Gradle 8.9；目前專案未附 Gradle Wrapper JAR，CI 由 `gradle/actions/setup-gradle@v4` 安裝指定 Gradle 版本。
-- GitHub 帳號下尚未找到 `loficattery-creator/TVRemote` Repository；本階段只完成匯入包，不代表已建立 Repository、推送或成功建置 APK。
+- Repository：`loficattery-creator/TVRemote`，預設分支 `main`。
+- GitHub Actions Run #21 已成功完成單元測試、Android Lint、Debug APK 建置及 Artifact 上傳。
+- 成功建置的版本為 `0.9.0`（versionCode 9），Artifact 名稱：`TVRemote-v0.9.0-debug`。
+- 建置 commit：`48337b594877cd6cf9a7a3935c80b27f4044ad1b`。
+- CI 使用 JDK 17、Gradle 8.9；目前 workflow 直接建置 Repository 內的原始碼，不再於建置時解壓舊匯入 ZIP。
+- Debug APK 是測試用途；尚未建立正式 GitHub Release，也尚未取得正式簽章 keystore。
 
 ## 開發階段紀錄
 
@@ -89,7 +90,7 @@
 
 ## 建置方式
 
-使用 Android Studio、JDK 17、Android SDK 35 開啟專案。CI workflow：`.github/workflows/android-ci.yml`。
+使用 Android Studio、JDK 17、Android SDK 35 開啟專案。現行 GitHub Actions workflow：`.github/workflows/import-and-build.yml`。
 
 ```bash
 gradle --no-daemon :app:testDebugUnitTest
@@ -98,18 +99,18 @@ gradle --no-daemon :app:assembleDebug
 gradle --no-daemon :app:assembleRelease
 ```
 
-本專案 CI 使用 JDK 17 與 Gradle 8.9，依序執行單元測試、Android Lint、Debug APK 及 Release APK 建置。GitHub Actions 會保留 Debug APK 與 Release APK 候選檔 30 天。此階段尚未加入 Gradle Wrapper JAR；CI 透過 `gradle/actions/setup-gradle@v4` 固定使用 Gradle 8.9。
+目前已驗證的 CI 流程使用 JDK 17 與 Gradle 8.9，依序執行單元測試、Android Lint、Debug APK 建置，並上傳 Debug APK Artifact（保留 30 天）。現行 workflow 尚未執行 Release APK 建置；Gradle 由 `gradle/actions/setup-gradle@v4` 安裝 8.9。
 
 ### Release 簽章設定
 
 Release build 僅在提供以下四個 GitHub Actions Secrets 時簽章：
 
-- `TVREMOTE_KEYSTORE_BASE64`：正式 keystore 檔案的 Base64 內容。
+- `TVREMOTE_KEYSTORE_BASE64`：正式 keystore 檔案的 Base64 內容（目前 `app/build.gradle.kts` 使用的是 `TVREMOTE_STORE_FILE` 環境變數；需先將 workflow 的 Secret 解碼步驟接通，才能完成簽章建置）。
 - `TVREMOTE_STORE_PASSWORD`
 - `TVREMOTE_KEY_ALIAS`
 - `TVREMOTE_KEY_PASSWORD`
 
-Workflow 會將 Base64 keystore 還原到 GitHub Runner 的暫存目錄，建置完成後由 Runner 清理；請勿把 keystore 或密碼寫入 Repository。未提供完整簽章資料時，`assembleRelease` 只會產生**未簽章 Release 候選 APK**，不可當作正式可安裝發布檔。Debug APK 由 Android Gradle Plugin 的 debug key 簽署，只供測試，不可作為正式發布簽章。正式發布前需由專案擁有者安全管理自己的 keystore，且不可將 keystore 或密碼提交到 Git。
+正式簽章流程尚未接入目前的 workflow；在完成 Secret 解碼與環境變數設定前，不應宣稱 Release APK 已簽章。請勿把 keystore 或密碼寫入 Repository。未提供完整簽章資料時，`assembleRelease` 只會產生**未簽章 Release 候選 APK**，不可當作正式可安裝發布檔。Debug APK 由 Android Gradle Plugin 的 debug key 簽署，只供測試，不可作為正式發布簽章。正式發布前需由專案擁有者安全管理自己的 keystore，且不可將 keystore 或密碼提交到 Git。
 
 ### 建置版本
 
@@ -125,8 +126,8 @@ Workflow 會將 Base64 keystore 還原到 GitHub Runner 的暫存目錄，建置
 - Bluetooth HID 基礎及多點觸控板手勢已加入，但尚未在不同手機品牌及 Android TV 實機完成配對／連線驗收；外接實體鍵盤全域轉送及陀螺儀空中滑鼠已加入，仍待不同手機與電視實機驗收。
 - 手機內建輸入法整合已完成程式碼與協定 codec；不同電視 Remote v2 服務對 IME 功能支援程度不同，仍需實機驗證繁體中文輸入。語音控制及自動斷線重連尚未加入。
 - 尚未在真實 Android TV / Google TV 上完成 PIN 配對與按鍵驗收。
-- 本開發環境沒有 Android SDK / Gradle，因此尚未完成完整 Android Gradle 建置；目前不能宣稱 APK 已成功產生。
-- GitHub Repository 尚未建立或推送；請依 `docs/GITHUB_IMPORT.md` 建立空 Repository 並匯入。
+- GitHub Actions Run #21 已成功完成單元測試、Lint 與 Debug APK 建置；尚未完成正式簽章 Release APK。
+- 尚未建立 GitHub Release；目前 Debug APK 透過 Actions Artifact 提供下載。
 - NSD 探索需要手機與電視位於可互通的區域網路；訪客網路、AP 隔離或 VLAN 規則可能阻擋探索與連線。
 
 ## Bluetooth HID 平台參考
@@ -196,7 +197,6 @@ Remote v2 協定研究參考 `tronikos/androidtvremote2`（Apache-2.0）公開�
 
 ### 第十五階段驗收限制
 
-- 本工作環境沒有 Android SDK、Gradle 及 Gradle Wrapper JAR，因此此處無法執行完整 Gradle build、Lint 或產生 APK。
-- GitHub Actions workflow 已更新，但尚未推送到 GitHub Repository，故尚無 CI 執行結果。
+- GitHub Actions 已成功完成 Run #21 的單元測試、Lint 與 Debug APK 建置。
 - 尚未取得專案擁有者的正式 Release keystore；即使 CI 成功建置 Release variant，也不能在沒有簽章資料時視為正式發布 APK。
 - 手機與電視實機配對、藍牙 HID、觸控板、空中滑鼠及中文 IME 驗收仍待執行。
